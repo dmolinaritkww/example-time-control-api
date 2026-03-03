@@ -2,7 +2,7 @@
   "plan_metadata": {
     "task_id": "1",
     "task_name": "project-scaffolding",
-    "status": "in-progress",
+    "status": "done",
     "total_stages": 7,
     "current_stage": 7,
     "created": "2026-03-03",
@@ -171,7 +171,7 @@
       "name": "Documentation Updates",
       "description": "Replace the SDD-boilerplate README.md with a project-specific README covering: project purpose, prerequisites (Node 20, PostgreSQL 16), setup steps (cp .env.example .env, npm install, npm run start:dev), and a reference of available npm scripts.",
       "instruction_file": "7-documentation-updates.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": [
         "README.md",
