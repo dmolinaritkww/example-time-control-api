@@ -4,7 +4,7 @@
     "task_name": "project-scaffolding",
     "status": "in-progress",
     "total_stages": 7,
-    "current_stage": 3,
+    "current_stage": 4,
     "created": "2026-03-03",
     "last_updated": "2026-03-03",
 
@@ -71,7 +71,7 @@
       "name": "Config Module & Database Module",
       "description": "Create src/config/configuration.ts (typed config factory) and src/config/config.module.ts (global ConfigModule with Joi validation schema). Create src/database/database.module.ts (TypeOrmModule.forRootAsync reading from ConfigService, synchronize: false). Create the empty src/database/migrations/.gitkeep placeholder.",
       "instruction_file": "3-config-and-database-modules.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "medium",
       "context_files": [
         "package.json",
