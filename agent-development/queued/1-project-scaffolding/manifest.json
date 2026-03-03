@@ -4,7 +4,7 @@
     "task_name": "project-scaffolding",
     "status": "in-progress",
     "total_stages": 7,
-    "current_stage": 2,
+    "current_stage": 3,
     "created": "2026-03-03",
     "last_updated": "2026-03-03",
 
@@ -58,7 +58,7 @@
       "name": "Production Dependencies Installation",
       "description": "Install all required production dependencies: @nestjs/config, @nestjs/typeorm, typeorm, pg, joi, class-validator, and class-transformer. Add the `typeorm` npm script for CLI access. Verify the build still passes after dependency installation.",
       "instruction_file": "2-install-dependencies.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": ["package.json"],
       "output_files": ["package.json", "package-lock.json"],
