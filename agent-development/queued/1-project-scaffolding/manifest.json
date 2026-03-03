@@ -4,7 +4,7 @@
     "task_name": "project-scaffolding",
     "status": "in-progress",
     "total_stages": 7,
-    "current_stage": 6,
+    "current_stage": 7,
     "created": "2026-03-03",
     "last_updated": "2026-03-03",
 
@@ -143,7 +143,7 @@
       "name": "Spec Updates",
       "description": "Update agent-development/agent-specs/architecture-breakdown.md to reflect the actual implemented state: remove the PROPOSED status banner, update the Last Updated line to the current date and task number, and confirm the directory tree matches what was actually built in Stages 1–5.",
       "instruction_file": "6-spec-updates.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": [
         "agent-development/agent-specs/architecture-breakdown.md",

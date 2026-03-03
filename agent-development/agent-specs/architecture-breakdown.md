@@ -1,33 +1,8 @@
 # Architecture Breakdown & Design Patterns
 
-<!-- 
-  ╔══════════════════════════════════════════════════════════════════════════════╗
-  ║  GENERATED DURING PROJECT BOOTSTRAP — Keep this file up to date as the     ║
-  ║  project evolves. Update it whenever directories, modules, dependencies,   ║
-  ║  or architectural decisions change.                                        ║
-  ╚══════════════════════════════════════════════════════════════════════════════╝
-  
-  This file is the single source of truth for how your project is organized.
-  It covers: directory tree, per-directory explanations, design patterns,
-  technology stack, key architectural decisions, module dependencies, and
-  project-wide conventions.
-  
-  Agents read this file to understand where to put new code and how existing
-  pieces fit together. The more precise you are, the fewer mistakes agents
-  will make.
-  
-  Maintenance rule: If a task adds or removes top-level directories, modules,
-  or significant files, update this file as part of the task deliverables.
-  Keep it updated — stale structure docs are worse than no docs at all.
-  
-  NOTE: This is a GREENFIELD project. No source code exists yet. The directory
-  tree below is a PROPOSED structure based on the project description and
-  tech stack. It will be updated as the project is built out.
--->
-
-> **Last updated:** Task 0 — Project Bootstrap — YYYY-MM-DD
+> **Last updated:** Task 1 — Project Scaffolding — 2026-03-03
 > **Maintenance rule:** If a task adds or removes top-level directories, modules, or significant files, update this file as part of the task deliverables.
-> **Status:** PROPOSED — This project is greenfield. The structure below is the target architecture. Update this file to reflect actual state as code is implemented.
+> **Status:** ACTIVE — Reflects the as-built state as of Task 1. Future tasks will add feature modules (employees, time-entries, working-hours).
 
 ---
 
@@ -36,62 +11,29 @@
 ```
 time-control-api/
 ├── src/
-│   ├── main.ts                              ← Entry point: bootstraps NestJS app
-│   ├── app.module.ts                        ← Root module: imports all feature modules
+│   ├── main.ts                              ← Entry point: bootstraps NestJS app with global prefix, ValidationPipe, and HttpExceptionFilter
+│   ├── app.module.ts                        ← Root module: imports AppConfigModule and DatabaseModule
 │   │
 │   ├── config/
-│   │   ├── config.module.ts                 ← Config module (global)
-│   │   └── configuration.ts                 ← Config factory function (reads .env, validates with Joi)
+│   │   ├── config.module.ts                 ← Global AppConfigModule with Joi validation schema (isGlobal: true)
+│   │   └── configuration.ts                 ← Typed config factory function (reads .env, maps to { port, nodeEnv, database })
 │   │
 │   ├── database/
-│   │   ├── database.module.ts               ← TypeORM connection setup
-│   │   └── migrations/                      ← Database migration files
-│   │
-│   ├── employees/
-│   │   ├── employees.module.ts
-│   │   ├── employees.controller.ts
-│   │   ├── employees.service.ts
-│   │   ├── entities/
-│   │   │   └── employee.entity.ts
-│   │   └── dto/
-│   │       └── employee-response.dto.ts
-│   │
-│   ├── time-entries/
-│   │   ├── time-entries.module.ts
-│   │   ├── time-entries.controller.ts
-│   │   ├── time-entries.service.ts
-│   │   ├── entities/
-│   │   │   └── time-entry.entity.ts
-│   │   └── dto/
-│   │       ├── clock-in-response.dto.ts
-│   │       ├── clock-out-response.dto.ts
-│   │       ├── time-entry-response.dto.ts
-│   │       └── time-entry-query.dto.ts
-│   │
-│   ├── working-hours/
-│   │   ├── working-hours.module.ts
-│   │   ├── working-hours.controller.ts
-│   │   ├── working-hours.service.ts
-│   │   └── dto/
-│   │       ├── daily-summary.dto.ts
-│   │       └── weekly-summary.dto.ts
+│   │   ├── database.module.ts               ← TypeOrmModule.forRootAsync — PostgreSQL connection via ConfigService; synchronize: false
+│   │   └── migrations/                      ← Database migration files (empty — populated by future tasks)
+│   │       └── .gitkeep
 │   │
 │   └── common/
 │       ├── filters/
-│       │   └── http-exception.filter.ts
-│       ├── interceptors/
-│       │   └── transform.interceptor.ts
-│       ├── pipes/
-│       │   └── validation.pipe.ts
+│       │   └── http-exception.filter.ts     ← @Catch() global filter: { statusCode, message, error, timestamp, path }
 │       ├── decorators/
-│       │   └── employee-id.decorator.ts     ← Extracts x-employee-id from request header
+│       │   └── employee-id.decorator.ts     ← @EmployeeId() — extracts x-employee-id header as string | undefined
 │       └── interfaces/
-│           └── paginated-response.interface.ts
+│           └── paginated-response.interface.ts  ← PaginatedResponse<T>: { data, total, page, limit }
 │
 ├── test/
-│   ├── time-entries.e2e-spec.ts
-│   ├── working-hours.e2e-spec.ts
-│   └── jest-e2e.json
+│   ├── app.e2e-spec.ts                      ← App bootstrap health check (verifies the app initialises without throwing)
+│   └── jest-e2e.json                        ← Jest e2e test runner configuration
 │
 ├── user-development/
 │   ├── DEVELOPMENT-GUIDE.md                 ← Human-facing workflow guide
@@ -122,28 +64,25 @@ time-control-api/
 │       ├── requests/
 │       └── quick-fixes/                     ← Quick fix log files
 │
-├── .env.example                             ← Git-tracked env template
-├── .gitignore
-├── nest-cli.json
-├── package.json
-├── tsconfig.json
-├── tsconfig.build.json
-└── README.md
+├── .env.example                             ← Git-tracked env template (PORT, NODE_ENV, DB_*)
+├── .gitignore                               ← Includes .env, node_modules/, dist/
+├── nest-cli.json                            ← NestJS CLI configuration
+├── package.json                             ← npm manifest; includes typeorm CLI script
+├── tsconfig.json                            ← TypeScript config (strict: true, emitDecoratorMetadata: true)
+├── tsconfig.build.json                      ← Build config (excludes test/, **/*.spec.ts)
+└── README.md                               ← Project-specific: setup, prerequisites, npm scripts
 ```
 
 ---
 
 ## Folder Descriptions
 
-- `/src/main.ts`: Entry point. Bootstraps the NestJS application, applies global pipes, filters, and interceptors, and binds to the configured port.
-- `/src/app.module.ts`: Root module. Imports all feature modules (`config`, `database`, `employees`, `time-entries`, `working-hours`) and registers global providers.
-- `/src/config/`: Configuration module. Uses `@nestjs/config` with Joi validation. Reads from `.env` and exposes typed configuration via `ConfigService`. Contains `configuration.ts` (factory function mapping environment variables to a typed config object) and `config.module.ts` (global module registration).
-- `/src/database/`: Database configuration and migrations. Contains `database.module.ts` (TypeORM connection setup using config values) and a `migrations/` directory for all schema changes. All schema changes must go through migrations — never rely on `synchronize: true` outside local development.
-- `/src/employees/`: Employee feature module. Represents the employees who use the time control system. Contains `employees.controller.ts` (REST endpoints — may be minimal if employee management is handled externally), `employees.service.ts` (employee lookup and validation logic), `entities/employee.entity.ts` (TypeORM entity), and `dto/` (response DTOs).
-- `/src/time-entries/`: Time entry feature module. The core module of the application. Handles clock-in and clock-out operations. Contains `time-entries.controller.ts` (POST `/clock-in`, POST `/clock-out`, GET `/time-entries` endpoints), `time-entries.service.ts` (business logic for creating and closing time entries, enforcing single-open-session constraint), `entities/time-entry.entity.ts` (TypeORM entity with `clockIn` and `clockOut` timestamps, employee relation), and `dto/` (request query DTOs and response DTOs).
-- `/src/working-hours/`: Working hours summary module. Provides calculated views of time entry data. Contains `working-hours.controller.ts` (GET `/working-hours/daily`, GET `/working-hours/weekly` endpoints), `working-hours.service.ts` (aggregation logic that calculates total hours per day/week, handles open sessions and midnight-spanning entries), and `dto/` (daily and weekly summary response DTOs).
-- `/src/common/`: Shared utilities used across all feature modules. Includes `filters/` (global HTTP exception filter for consistent error response format), `interceptors/` (response transform interceptor for wrapping responses in a standard envelope), `pipes/` (global validation pipe using `class-validator`), `decorators/` (custom parameter decorators — notably `@EmployeeId()` which extracts the `x-employee-id` header from incoming requests), and `interfaces/` (shared TypeScript interfaces such as the paginated response structure).
-- `/test/`: End-to-end tests using `@nestjs/testing` and `supertest`. Each feature module has a corresponding `.e2e-spec.ts` file. The `jest-e2e.json` configures the e2e test runner.
+- `/src/main.ts`: Entry point. Bootstraps the NestJS application, sets the global `/api` prefix, applies the global `ValidationPipe` (whitelist, forbidNonWhitelisted, transform), applies the global `HttpExceptionFilter`, reads the port from `ConfigService`, and binds to that port.
+- `/src/app.module.ts`: Root module. Currently imports `AppConfigModule` (config) and `DatabaseModule` (database). Feature modules (`employees`, `time-entries`, `working-hours`) will be added in subsequent tasks.
+- `/src/config/`: Configuration module. Uses `@nestjs/config` with Joi validation. Reads from `.env` and exposes typed configuration via `ConfigService`. Contains `configuration.ts` (factory function mapping environment variables to a typed config object: `{ port, nodeEnv, database }`) and `config.module.ts` (global `AppConfigModule` registration with `isGlobal: true`).
+- `/src/database/`: Database configuration and migrations. Contains `database.module.ts` (TypeORM async connection setup using `ConfigService` values) and a `migrations/` directory for all schema changes. All schema changes must go through migrations — `synchronize` is always `false`.
+- `/src/common/`: Shared utilities used across all feature modules. Includes `filters/` (global `HttpExceptionFilter` — catch-all returning `{ statusCode, message, error, timestamp, path }`), `decorators/` (custom `@EmployeeId()` parameter decorator extracting the `x-employee-id` header), and `interfaces/` (shared TypeScript interfaces — `PaginatedResponse<T>`).
+- `/test/`: End-to-end tests. Currently contains `app.e2e-spec.ts` (bootstrap health check — verifies the app initialises without throwing) and `jest-e2e.json` (e2e test runner config). Feature-specific e2e specs will be added as modules are implemented.
 - `/user-development/`: Human-facing development assets — prompt templates for the SDD workflow and the development guide.
 - `/agent-development/`: Agent-facing pipeline — pending requests, plans, queued/done work, specs, and templates.
 - `/agent-development/agent-specs/`: Project-level specifications (this file, `application-overview.md`, `agent-instructions.md`, `agent-workflow.md`, and `git-workflow.md`). Read-only context for every agent conversation. `agent-instructions.md` contains coding standards (customized per project); `agent-workflow.md` contains SDD execution rules (system-level, rarely customized).
@@ -154,7 +93,16 @@ time-control-api/
 
 ```
 app.module
-  └── imports: config, database, employees, time-entries, working-hours
+  └── imports: config (AppConfigModule), database (DatabaseModule)
+
+config (AppConfigModule)
+  └── imports: (none — global module; ConfigService is available application-wide)
+
+database (DatabaseModule)
+  └── imports: config (reads connection parameters via ConfigService)
+
+─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
+Planned future modules (not yet implemented):
 
 employees
   └── imports: database (TypeORM feature for Employee entity)
@@ -164,12 +112,6 @@ time-entries
 
 working-hours
   └── imports: time-entries (for querying time entry data)
-
-config
-  └── imports: (none — global module)
-
-database
-  └── imports: config (for connection parameters)
 ```
 
 ---
@@ -201,23 +143,19 @@ database
 | Database | PostgreSQL 16 |
 | Validation | class-validator, class-transformer |
 | Testing | Jest (unit), supertest (e2e) |
-| Package Manager | npm (or yarn — to be decided during initial setup) |
+| Package Manager | npm |
 | Configuration | @nestjs/config + Joi |
 
 ---
 
 ## Key Architectural Decisions
 
-<!-- 
-  This section records "why" decisions that aren't obvious from the code alone.
-  Agents benefit from understanding rationale.
--->
-
 - **TypeORM over Prisma/Mongoose:** Chosen for its decorator-based approach which integrates naturally with NestJS's module system via `@nestjs/typeorm`. TypeORM provides first-class support for PostgreSQL, migrations, and relational data — which suits the employee→time-entry relationship model. The entity-decorator pattern keeps the style consistent with the rest of the NestJS codebase.
 - **PostgreSQL over MongoDB:** Time entries are inherently relational (an entry belongs to an employee, entries have strict temporal ordering). PostgreSQL provides strong date/time functions that simplify working-hours aggregation queries, transactional guarantees for preventing race conditions on clock-in/clock-out, and well-understood indexing for date-range queries.
 - **Separate working-hours module instead of inline calculation:** Working hours summaries involve aggregation logic that can grow in complexity (midnight-spanning sessions, open sessions, timezone handling). Keeping this in a dedicated module prevents the time-entries service from becoming bloated and allows independent optimization of summary queries (e.g., materialized views, caching) in the future.
 - **No authentication in this service:** The API sits behind an API gateway or middleware that handles authentication. This service trusts the `x-employee-id` header. This simplifies the codebase but means the service must never be exposed directly to the internet without the gateway in front of it.
 - **No Docker in initial setup:** Docker and Docker Compose may be added in a future task. The initial setup focuses on the NestJS application and a locally-running or externally-hosted PostgreSQL instance. Database connection details are configured via environment variables.
+- **`synchronize: false` always:** TypeORM's `synchronize: true` is disabled unconditionally — in all environments. All schema changes go through explicit TypeORM migrations in `src/database/migrations/`. This prevents accidental data loss from automatic schema diffing.
 
 ---
 
@@ -226,8 +164,10 @@ database
 | Convention | Detail |
 |---|---|
 | **Config files** | `.env.example` is git-tracked; `.env` is gitignored. Copy and fill in values after cloning. |
-| **Migrations** | All schema changes go through TypeORM migrations in `src/database/migrations/`. Never rely on `synchronize: true` outside local dev. |
+| **Migrations** | All schema changes go through TypeORM migrations in `src/database/migrations/`. Never rely on `synchronize: true` in any environment. |
 | **Test files** | Unit tests: `*.spec.ts` alongside source. E2E tests: `test/*.e2e-spec.ts`. |
 | **Task numbering** | Sequential across `agent-development/pending/` and `agent-development/done/requests/` combined. |
 | **Timestamps** | All timestamps stored in UTC as `timestamptz` in PostgreSQL. API accepts and returns ISO 8601 format. |
 | **Employee identification** | Extracted from `x-employee-id` request header via custom `@EmployeeId()` decorator. |
+| **Global API prefix** | All endpoints are served under `/api` (set via `app.setGlobalPrefix('api')` in `main.ts`). |
+| **Error response shape** | All errors return `{ statusCode, message, error, timestamp, path }` via the global `HttpExceptionFilter`. |
