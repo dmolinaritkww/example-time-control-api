@@ -2,9 +2,9 @@
   "plan_metadata": {
     "task_id": "1",
     "task_name": "project-scaffolding",
-    "status": "draft",
+    "status": "done",
     "total_stages": 7,
-    "current_stage": 0,
+    "current_stage": 7,
     "created": "2026-03-03",
     "last_updated": "2026-03-03",
 
@@ -34,7 +34,7 @@
       "name": "NestJS Scaffolding & TypeScript Configuration",
       "description": "Run `nest new` to generate the NestJS boilerplate, move the generated project files to the repo root, delete the scaffolded inner directory, remove the generated boilerplate controller/service files, and verify TypeScript strict mode is correctly configured in tsconfig.json and tsconfig.build.json.",
       "instruction_file": "1-scaffolding-and-tsconfig.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "medium",
       "context_files": [
         "agent-development/agent-specs/architecture-breakdown.md",
@@ -58,7 +58,7 @@
       "name": "Production Dependencies Installation",
       "description": "Install all required production dependencies: @nestjs/config, @nestjs/typeorm, typeorm, pg, joi, class-validator, and class-transformer. Add the `typeorm` npm script for CLI access. Verify the build still passes after dependency installation.",
       "instruction_file": "2-install-dependencies.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": ["package.json"],
       "output_files": ["package.json", "package-lock.json"],
@@ -71,7 +71,7 @@
       "name": "Config Module & Database Module",
       "description": "Create src/config/configuration.ts (typed config factory) and src/config/config.module.ts (global ConfigModule with Joi validation schema). Create src/database/database.module.ts (TypeOrmModule.forRootAsync reading from ConfigService, synchronize: false). Create the empty src/database/migrations/.gitkeep placeholder.",
       "instruction_file": "3-config-and-database-modules.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "medium",
       "context_files": [
         "package.json",
@@ -94,7 +94,7 @@
       "name": "App Shell & Common Utilities",
       "description": "Wire up src/app.module.ts to import ConfigModule and DatabaseModule only (remove the auto-generated AppController and AppService). Update src/main.ts with global prefix, ValidationPipe, and HttpExceptionFilter. Create src/common/filters/http-exception.filter.ts, src/common/decorators/employee-id.decorator.ts, and src/common/interfaces/paginated-response.interface.ts.",
       "instruction_file": "4-app-shell-and-common.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "medium",
       "context_files": [
         "src/app.module.ts",
@@ -120,7 +120,7 @@
       "name": "Environment & Project Files",
       "description": "Create .env.example documenting all required environment variables with comments. Verify that .gitignore includes .env. Confirm the typeorm npm script is properly set in package.json.",
       "instruction_file": "5-environment-and-project-files.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": [
         ".gitignore",
@@ -143,7 +143,7 @@
       "name": "Spec Updates",
       "description": "Update agent-development/agent-specs/architecture-breakdown.md to reflect the actual implemented state: remove the PROPOSED status banner, update the Last Updated line to the current date and task number, and confirm the directory tree matches what was actually built in Stages 1–5.",
       "instruction_file": "6-spec-updates.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": [
         "agent-development/agent-specs/architecture-breakdown.md",
@@ -171,7 +171,7 @@
       "name": "Documentation Updates",
       "description": "Replace the SDD-boilerplate README.md with a project-specific README covering: project purpose, prerequisites (Node 20, PostgreSQL 16), setup steps (cp .env.example .env, npm install, npm run start:dev), and a reference of available npm scripts.",
       "instruction_file": "7-documentation-updates.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": [
         "README.md",
