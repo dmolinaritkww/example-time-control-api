@@ -4,7 +4,7 @@
     "task_name": "project-scaffolding",
     "status": "in-progress",
     "total_stages": 7,
-    "current_stage": 4,
+    "current_stage": 5,
     "created": "2026-03-03",
     "last_updated": "2026-03-03",
 
@@ -94,7 +94,7 @@
       "name": "App Shell & Common Utilities",
       "description": "Wire up src/app.module.ts to import ConfigModule and DatabaseModule only (remove the auto-generated AppController and AppService). Update src/main.ts with global prefix, ValidationPipe, and HttpExceptionFilter. Create src/common/filters/http-exception.filter.ts, src/common/decorators/employee-id.decorator.ts, and src/common/interfaces/paginated-response.interface.ts.",
       "instruction_file": "4-app-shell-and-common.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "medium",
       "context_files": [
         "src/app.module.ts",
