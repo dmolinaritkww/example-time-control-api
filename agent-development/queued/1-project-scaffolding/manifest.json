@@ -1,0 +1,187 @@
+{
+  "plan_metadata": {
+    "task_id": "1",
+    "task_name": "project-scaffolding",
+    "status": "draft",
+    "total_stages": 7,
+    "current_stage": 0,
+    "created": "2026-03-03",
+    "last_updated": "2026-03-03",
+
+    "_status_values": "draft | pending-approval | queued | in-progress | done | failed",
+    "_comment": "task_id and task_name must match the originating request file: 1-project-scaffolding.md"
+  },
+
+  "dependencies": {
+    "required_tasks": [],
+    "packages": [
+      "@nestjs/config",
+      "@nestjs/typeorm",
+      "typeorm",
+      "pg",
+      "joi",
+      "class-validator",
+      "class-transformer"
+    ],
+    "affected_modules": ["src/config", "src/database", "src/common"],
+
+    "_comment": "required_tasks is empty — this is task 1, the initial scaffolding. No prior task must be complete. packages lists all new production dependencies to be installed."
+  },
+
+  "stages": [
+    {
+      "stage_id": 1,
+      "name": "NestJS Scaffolding & TypeScript Configuration",
+      "description": "Run `nest new` to generate the NestJS boilerplate, move the generated project files to the repo root, delete the scaffolded inner directory, remove the generated boilerplate controller/service files, and verify TypeScript strict mode is correctly configured in tsconfig.json and tsconfig.build.json.",
+      "instruction_file": "1-scaffolding-and-tsconfig.md",
+      "status": "todo",
+      "complexity": "medium",
+      "context_files": [
+        "agent-development/agent-specs/architecture-breakdown.md",
+        "agent-development/agent-specs/agent-instructions.md"
+      ],
+      "output_files": [
+        "package.json",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "nest-cli.json",
+        ".gitignore",
+        ".eslintrc.js",
+        ".prettierrc"
+      ],
+      "verification_commands": ["npm install", "npm run build"],
+      "rollback_plan": "Delete all files moved from the nest new output: package.json, package-lock.json, tsconfig.json, tsconfig.build.json, nest-cli.json, .eslintrc.js, .prettierrc, .gitignore, src/, test/, node_modules/. The repo reverts to its pre-scaffold state (only agent-development/ and user-development/ remain)."
+    },
+
+    {
+      "stage_id": 2,
+      "name": "Production Dependencies Installation",
+      "description": "Install all required production dependencies: @nestjs/config, @nestjs/typeorm, typeorm, pg, joi, class-validator, and class-transformer. Add the `typeorm` npm script for CLI access. Verify the build still passes after dependency installation.",
+      "instruction_file": "2-install-dependencies.md",
+      "status": "todo",
+      "complexity": "small",
+      "context_files": ["package.json"],
+      "output_files": ["package.json", "package-lock.json"],
+      "verification_commands": ["npm install", "npm run build"],
+      "rollback_plan": "Revert package.json to Stage 1's output via `git checkout package.json`. Re-run `npm install` to restore node_modules."
+    },
+
+    {
+      "stage_id": 3,
+      "name": "Config Module & Database Module",
+      "description": "Create src/config/configuration.ts (typed config factory) and src/config/config.module.ts (global ConfigModule with Joi validation schema). Create src/database/database.module.ts (TypeOrmModule.forRootAsync reading from ConfigService, synchronize: false). Create the empty src/database/migrations/.gitkeep placeholder.",
+      "instruction_file": "3-config-and-database-modules.md",
+      "status": "todo",
+      "complexity": "medium",
+      "context_files": [
+        "package.json",
+        "tsconfig.json",
+        "agent-development/agent-specs/architecture-breakdown.md",
+        "agent-development/agent-specs/agent-instructions.md"
+      ],
+      "output_files": [
+        "src/config/configuration.ts",
+        "src/config/config.module.ts",
+        "src/database/database.module.ts",
+        "src/database/migrations/.gitkeep"
+      ],
+      "verification_commands": ["npm run build"],
+      "rollback_plan": "Delete src/config/ and src/database/. Revert any changes to src/app.module.ts via `git checkout src/app.module.ts`."
+    },
+
+    {
+      "stage_id": 4,
+      "name": "App Shell & Common Utilities",
+      "description": "Wire up src/app.module.ts to import ConfigModule and DatabaseModule only (remove the auto-generated AppController and AppService). Update src/main.ts with global prefix, ValidationPipe, and HttpExceptionFilter. Create src/common/filters/http-exception.filter.ts, src/common/decorators/employee-id.decorator.ts, and src/common/interfaces/paginated-response.interface.ts.",
+      "instruction_file": "4-app-shell-and-common.md",
+      "status": "todo",
+      "complexity": "medium",
+      "context_files": [
+        "src/app.module.ts",
+        "src/main.ts",
+        "src/config/config.module.ts",
+        "src/database/database.module.ts",
+        "agent-development/agent-specs/agent-instructions.md",
+        "agent-development/agent-specs/architecture-breakdown.md"
+      ],
+      "output_files": [
+        "src/app.module.ts",
+        "src/main.ts",
+        "src/common/filters/http-exception.filter.ts",
+        "src/common/decorators/employee-id.decorator.ts",
+        "src/common/interfaces/paginated-response.interface.ts"
+      ],
+      "verification_commands": ["npm run build", "npm test"],
+      "rollback_plan": "Revert src/app.module.ts and src/main.ts via `git checkout`. Delete src/common/."
+    },
+
+    {
+      "stage_id": 5,
+      "name": "Environment & Project Files",
+      "description": "Create .env.example documenting all required environment variables with comments. Verify that .gitignore includes .env. Confirm the typeorm npm script is properly set in package.json.",
+      "instruction_file": "5-environment-and-project-files.md",
+      "status": "todo",
+      "complexity": "small",
+      "context_files": [
+        ".gitignore",
+        "package.json",
+        "src/config/config.module.ts",
+        "src/config/configuration.ts"
+      ],
+      "output_files": [".env.example", ".gitignore", "package.json"],
+      "verification_commands": [
+        "grep -q '\\.env' .gitignore && echo '.env is ignored' || echo 'WARNING: .env is NOT ignored'",
+        "npm run build"
+      ],
+      "rollback_plan": "Delete .env.example. Revert .gitignore and package.json via `git checkout`."
+    },
+
+    {
+      "_comment_separator": "========== SPEC & DOC UPDATES ==========",
+
+      "stage_id": 6,
+      "name": "Spec Updates",
+      "description": "Update agent-development/agent-specs/architecture-breakdown.md to reflect the actual implemented state: remove the PROPOSED status banner, update the Last Updated line to the current date and task number, and confirm the directory tree matches what was actually built in Stages 1–5.",
+      "instruction_file": "6-spec-updates.md",
+      "status": "todo",
+      "complexity": "small",
+      "context_files": [
+        "agent-development/agent-specs/architecture-breakdown.md",
+        "agent-development/agent-specs/agent-instructions.md",
+        "src/main.ts",
+        "src/app.module.ts",
+        "src/config/configuration.ts",
+        "src/config/config.module.ts",
+        "src/database/database.module.ts",
+        "src/common/filters/http-exception.filter.ts",
+        "src/common/decorators/employee-id.decorator.ts",
+        "src/common/interfaces/paginated-response.interface.ts",
+        "package.json",
+        ".env.example"
+      ],
+      "output_files": [
+        "agent-development/agent-specs/architecture-breakdown.md"
+      ],
+      "verification_commands": [],
+      "rollback_plan": "Revert agent-development/agent-specs/architecture-breakdown.md via `git checkout`."
+    },
+
+    {
+      "stage_id": 7,
+      "name": "Documentation Updates",
+      "description": "Replace the SDD-boilerplate README.md with a project-specific README covering: project purpose, prerequisites (Node 20, PostgreSQL 16), setup steps (cp .env.example .env, npm install, npm run start:dev), and a reference of available npm scripts.",
+      "instruction_file": "7-documentation-updates.md",
+      "status": "todo",
+      "complexity": "small",
+      "context_files": [
+        "README.md",
+        ".env.example",
+        "package.json",
+        "agent-development/agent-specs/application-overview.md"
+      ],
+      "output_files": ["README.md"],
+      "verification_commands": [],
+      "rollback_plan": "Revert README.md to its pre-plan state via `git checkout README.md`."
+    }
+  ]
+}
