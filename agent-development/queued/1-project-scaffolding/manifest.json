@@ -4,7 +4,7 @@
     "task_name": "project-scaffolding",
     "status": "in-progress",
     "total_stages": 7,
-    "current_stage": 5,
+    "current_stage": 6,
     "created": "2026-03-03",
     "last_updated": "2026-03-03",
 
@@ -120,7 +120,7 @@
       "name": "Environment & Project Files",
       "description": "Create .env.example documenting all required environment variables with comments. Verify that .gitignore includes .env. Confirm the typeorm npm script is properly set in package.json.",
       "instruction_file": "5-environment-and-project-files.md",
-      "status": "todo",
+      "status": "done",
       "complexity": "small",
       "context_files": [
         ".gitignore",
